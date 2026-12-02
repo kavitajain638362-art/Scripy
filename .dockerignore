@@ -1,0 +1,14 @@
+*
+!Dockerfile
+!requirements.lock
+!scripy_core.py
+!scripy_documents.py
+!scripy_security.py
+!scripy_server/
+!scripy_server/*.py
+!web/
+!web/**
+!tools/
+!tools/backup.py
+**/__pycache__
+web/test-results

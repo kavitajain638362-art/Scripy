@@ -1,0 +1,6 @@
+-r requirements.txt
+fastapi>=0.125,<1
+uvicorn>=0.40,<1
+playwright>=1.58,<2
+httpx>=0.28,<1
+defusedxml>=0.7.1,<1

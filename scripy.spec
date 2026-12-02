@@ -1,21 +1,17 @@
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import collect_data_files
 
-
-import os
-import customtkinter
-
-customtkinter_path = os.path.dirname(customtkinter.__file__)
 
 a = Analysis(
     ['scripy.py'],
     pathex=[],
     binaries=[],
-    datas=[(customtkinter_path, 'customtkinter/')],
+    datas=collect_data_files('playwright') + [('assets', 'assets')],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=['pandas', 'numpy', 'cv2', 'customtkinter', 'curl_cffi', 'matplotlib', 'scipy'],
     noarchive=False,
     optimize=0,
 )
@@ -27,8 +23,9 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='scripy',
+    name='scripy-v4.2',
     debug=False,
+    icon='assets/scripy.ico',
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,

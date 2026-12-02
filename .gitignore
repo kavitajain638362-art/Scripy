@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv-*/
+.env
+.env.*
+!.env.example
+data/
+scraped_data_v3/
+/*.csv
+releases/
+web/test-results/
+*.sqlite3*
+.pytest_cache/
+build/
+dist/
+.scripy-*.tmp

@@ -1,0 +1,9 @@
+# Optional host reverse proxy. Set SCRIPY_DOMAIN to the actual backend hostname.
+{$SCRIPY_DOMAIN} {
+    reverse_proxy 127.0.0.1:8000
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        Strict-Transport-Security "max-age=31536000"
+    }
+}

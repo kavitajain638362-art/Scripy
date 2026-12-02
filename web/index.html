@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100910">
+  <meta name="description" content="Scripy turns web pages and structured sources into useful, exportable collections.">
+  <title>Scripy — Your data studio</title>
+  <link rel="icon" href="./assets/scripy-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./boot.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="startup-notice" class="startup-notice" role="status">
+    <strong id="startup-title">Starting Scripy…</strong>
+    <p id="startup-message">If the controls do not start, reload this page. For local use, open start_web.bat and use the website address it opens.</p>
+    <a id="startup-action" href="http://127.0.0.1:8000/">Open local Scripy</a>
+  </div>
+  <noscript><p class="startup-notice">Enable JavaScript in this browser to use Scripy.</p></noscript>
+  <a class="skip" href="#workspace">Skip to workspace</a>
+  <section id="landing" aria-label="Welcome to Scripy">
+    <canvas id="landscape" aria-hidden="true"></canvas>
+    <header class="landing-top"><span class="lives"><span aria-hidden="true">♥ ♥ ♥</span> CURIOSITY: UNLIMITED</span><div class="landing-account-actions"><a id="landing-admin" class="landing-admin" href="./admin">Admin</a><button id="landing-login">Log in</button><button id="landing-signup">Create account</button><span class="battery" aria-hidden="true">▰ ▰ ▰</span></div></header>
+    <div class="welcome">
+      <p class="pixel greeting">HELLO, CURIOUS HUMAN</p>
+      <p class="pixel welcome-to">WELCOME TO</p>
+      <h1><img src="./assets/scripy-wordmark.png" alt="Scripy" id="wordmark"></h1>
+      <p class="tagline">Find it. Collect it. Make it yours.</p>
+      <div class="hero-actions"><button id="enter" class="primary">Start scraping</button><button id="demo-landing">Try a demo</button></div>
+      <p class="categories">PRODUCTS / LINKS / TABLES / AND MORE</p>
+    </div>
+    <footer class="landing-bottom"><span>SCRIPY / NEON EDITION</span><span>EXPLORE ✦ COLLECT ✦ EXPORT</span><span>PRESS ENTER TO START</span></footer>
+  </section>
+
+  <div id="workspace" hidden tabindex="-1">
+    <aside class="sidebar">
+      <a href="#home" id="brand-home" aria-label="Scripy start screen"><img src="./assets/scripy-wordmark.png" alt="Scripy"></a>
+      <p class="sidebar-caption">YOUR DATA STUDIO</p>
+      <nav aria-label="Main navigation"><button class="nav active" id="collect-nav">Collect data</button><button class="nav" id="history-nav">Collections <span id="job-count">0</span></button><button class="nav" id="home-nav">Start screen</button></nav>
+      <div class="sidebar-bottom"><button class="nav" id="help">How to use</button><button class="nav" id="connection">Log in</button><p id="connection-state" role="status">Not signed in</p><small>V5 / WEB STUDIO</small></div>
+    </aside>
+    <main>
+      <header class="studio-heading"><div><p class="eyebrow">EXPLORE / COLLECT / EXPORT</p><h2>Let's find something.</h2></div><button id="maximum">Maximum data</button></header>
+      <div class="notice" id="notice" role="alert" hidden><span></span><button aria-label="Dismiss message" id="dismiss-notice">×</button></div>
+      <section id="history" class="panel" hidden aria-labelledby="history-title"><div class="panel-top"><h3 id="history-title">Your collections</h3><button id="refresh-history">Refresh</button></div><div id="history-list"></div></section>
+      <div class="studio-grid" id="studio-grid">
+        <section class="panel source-panel" aria-labelledby="source-title">
+          <form id="source-form">
+            <p class="eyebrow">SET YOUR SOURCE</p><h3 id="source-title">What will you find?</h3>
+            <div class="label-line"><label for="urls">Website or data URL</label><button type="button" class="text-button" id="demo-source">Try demo</button></div>
+            <textarea id="urls" name="urls" rows="2" required placeholder="https://example.com/catalog" maxlength="10240" spellcheck="false"></textarea>
+            <p class="hint">Up to five public URLs, one per line. Pages, JSON, CSV and feeds.</p>
+            <label for="mode">What to collect</label><select id="mode"><option>All data</option><option>Automatic</option><option>Products</option><option>Links</option><option>Tables</option><option>Text</option><option>Images</option><option>Structured</option><option>Custom</option></select>
+            <label for="loading">How to load it</label><select id="loading"><option value="automatic">Automatic</option><option value="standard">Standard download</option><option value="browser">Browser rendering</option></select>
+            <div class="two-fields"><div><label for="pages">Max pages</label><input id="pages" type="number" min="1" max="100" value="10" required></div><div><label for="rows">Max records</label><input id="rows" type="number" min="1" max="10000" value="1000" required></div></div>
+            <label class="check"><input id="explore" type="checkbox"> Explore linked pages</label>
+            <label class="check"><input id="robots" type="checkbox"> Stop on robots rules</label>
+            <details id="advanced"><summary>Advanced options</summary>
+              <label for="selector">Record CSS selector</label><input id="selector" placeholder=".product-card" maxlength="500" spellcheck="false">
+              <label for="next-selector">Next-page CSS selector</label><input id="next-selector" placeholder="a.next" maxlength="500" spellcheck="false">
+              <label for="json-pointer">JSON data path</label><input id="json-pointer" placeholder="/data/items" maxlength="500" spellcheck="false">
+              <label for="field-rules">Custom columns (JSON)</label><textarea id="field-rules" rows="5" spellcheck="false" placeholder='{"Title":{"selector":"h3","required":true},"URL":{"selector":"a","attribute":"href"}}' maxlength="16000"></textarea>
+              <p class="hint">In Custom mode, the record selector chooses each row. Column rules choose text or attributes inside it.</p>
+              <div class="two-fields"><div><label for="delay">Page delay (s)</label><input id="delay" type="number" min="0.5" max="60" step="0.5" value="1"></div><div><label for="timeout">Timeout (s)</label><input id="timeout" type="number" min="1" max="30" value="15"></div></div>
+              <div class="two-fields"><div><label for="scrolls">Scroll steps</label><input id="scrolls" type="number" min="0" max="50" value="12"></div><div><label for="depth">Explore depth</label><input id="depth" type="number" min="0" max="3" value="1"></div></div>
+              <div class="two-fields"><div><label for="scroll-wait">Scroll wait (s)</label><input id="scroll-wait" type="number" min="0.2" max="5" step="0.2" value="1"></div><div><label for="duration">Time budget (s)</label><input id="duration" type="number" min="5" max="900" value="300"></div></div>
+            </details>
+            <button class="primary submit" type="submit" id="submit">Collect data</button>
+            <p class="hint" id="submit-state" role="status">Collections are saved while they run.</p>
+          </form>
+        </section>
+        <div class="results-column">
+          <section class="panel results-panel" aria-labelledby="results-title">
+            <div class="panel-top result-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h3 id="results-title">The next discovery is yours.</h3></div><span id="job-status" class="status">Ready</span></div>
+            <div class="metrics" aria-live="polite"><div><strong id="record-count">0</strong><span>saved records</span></div><div><strong id="page-count">0</strong><span>pages completed</span></div><div><strong id="product-count">0</strong><span>products found</span></div></div>
+            <p id="job-url" class="job-url"></p><p id="job-warning" class="job-warning" hidden></p>
+            <div class="result-actions"><button id="cancel" disabled>Stop</button><button id="resume" hidden>Resume collection</button><button id="export-json" disabled>JSON</button><button id="export-csv" disabled>CSV</button><button id="report" disabled>Report</button><button id="reuse" disabled>Use settings</button><button id="delete-job" disabled class="danger">Delete</button></div>
+            <div class="filters"><label for="filter" class="sr-only">Filter saved records</label><input id="filter" placeholder="Filter saved records…" maxlength="200"><label for="kind" class="sr-only">Record type</label><select id="kind"><option value="">All record types</option></select></div>
+            <div class="table-wrap" id="table-wrap" tabindex="0" aria-label="Collection results"><table id="results" hidden><thead></thead><tbody></tbody></table><div class="empty" id="empty"><span class="empty-star" aria-hidden="true">✦</span><h4>The web is waiting.</h4><p>Choose a source and start your collection.</p></div></div>
+            <div class="table-footer"><span id="preview-count">No records yet</span><button id="load-more" class="text-button" hidden>Show more</button><span>Exports include all matching saved records.</span></div>
+          </section>
+          <section class="panel activity-panel" aria-labelledby="activity-title"><div class="panel-top"><h3 id="activity-title">Activity</h3><span id="poll-state" role="status">Waiting for a collection</span></div><ol id="activity" aria-live="off"></ol></section>
+        </div>
+      </div>
+      <p class="hint">Security activity is logged by the site operator. <a href="./privacy">Logging details</a></p>
+    </main>
+  </div>
+
+  <dialog id="auth-dialog" aria-labelledby="auth-title">
+    <button class="dialog-close" data-close="auth-dialog" aria-label="Close">×</button>
+    <p class="eyebrow">YOUR OWN CORNER OF THE WEB</p><h2 id="auth-title">Welcome back.</h2>
+    <p id="auth-description">Log in to find your saved collections, wherever you left them.</p>
+    <form id="auth-form">
+      <label for="auth-username">Username</label><input id="auth-username" autocomplete="username" maxlength="32" required pattern="[A-Za-z0-9][A-Za-z0-9_-]{2,31}" placeholder="your_username">
+      <div id="auth-recovery-field" hidden><label for="auth-recovery">Recovery code</label><input id="auth-recovery" type="password" autocomplete="off" maxlength="128"></div>
+      <label for="auth-password" id="auth-password-label">Password</label><input id="auth-password" type="password" autocomplete="current-password" maxlength="128" required>
+      <div id="auth-confirm-field" hidden><label for="auth-confirm">Confirm password</label><input id="auth-confirm" type="password" autocomplete="new-password" maxlength="128"></div>
+      <p id="auth-password-hint" class="hint" hidden>Use a unique passphrase of at least 15 characters. Spaces are welcome.</p>
+      <label class="check"><input id="auth-remember" type="checkbox">Stay signed in for 7 days</label>
+      <p id="auth-session-hint" class="hint" hidden>This connection signs you in for the current tab. Your collections remain saved when you sign in again.</p>
+      <details><summary>Service connection</summary><label for="auth-service">Service address</label><input id="auth-service" type="url" placeholder="https://api.example.com"><p class="hint">Use the address supplied by the site owner.</p></details>
+      <p id="auth-error" role="alert"></p><button class="primary auth-submit" id="auth-submit" type="submit">Log in</button>
+    </form>
+    <div class="auth-switch"><button id="auth-to-signup" class="text-button">Create an account</button><button id="auth-to-login" class="text-button" hidden>Back to login</button><button id="auth-to-recover" class="text-button">Forgot password?</button></div>
+    <button id="auth-legacy" class="text-button">Use an operator workspace key</button>
+  </dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <button class="dialog-close" data-close="account-dialog" aria-label="Close">×</button><p class="eyebrow">YOUR PRIVATE LIBRARY</p><h2 id="account-title">Your account.</h2><p id="account-username"></p><p id="account-retention" class="hint"></p>
+    <button class="primary" id="account-collections">Open my collections</button><button id="account-logout">Log out</button>
+    <details><summary>Change password</summary><form id="password-form"><label for="password-current">Current password</label><input id="password-current" type="password" autocomplete="current-password" maxlength="128" required><label for="password-new">New password</label><input id="password-new" type="password" autocomplete="new-password" minlength="15" maxlength="128" required><button type="submit">Update password</button><p class="hint">Other sessions are signed out after a password change.</p></form></details>
+    <details><summary>Replace a lost recovery code</summary><p class="hint">Confirm your password to create a new code. The old code will stop working.</p><form id="recovery-replace-form"><label for="recovery-current">Current password</label><input id="recovery-current" type="password" autocomplete="current-password" maxlength="128" required><button type="submit">Create new recovery code</button></form></details>
+    <details><summary>Import earlier local collections</summary><p class="hint">For the site owner only: move collections made before user accounts into this account. Your separate owner key is required; new accounts never inherit local data automatically.</p><form id="import-local-form"><label for="import-owner-key">Owner key</label><input id="import-owner-key" type="password" autocomplete="off" maxlength="256" required><button type="submit">Import my earlier collections</button></form></details>
+    <p id="account-error" role="status"></p>
+  </dialog>
+  <dialog id="recovery-dialog" aria-labelledby="recovery-title"><p class="eyebrow">KEEP YOUR WAY BACK</p><h2 id="recovery-title">Save your recovery code.</h2><p>This private code can reset your password. We show it once. Keep it somewhere safe; the site does not email password resets.</p><label for="recovery-value">Recovery code</label><textarea id="recovery-value" readonly rows="2" spellcheck="false"></textarea><div class="dialog-actions"><button id="recovery-save">Save code</button><button class="primary" id="recovery-done">I've saved it</button></div></dialog>
+  <dialog id="connect-dialog" aria-labelledby="connect-title"><form id="connect-form"><button type="button" class="dialog-close" data-close="connect-dialog" aria-label="Close">×</button><p class="eyebrow">OPERATOR CONNECTION</p><h2 id="connect-title">Connect a workspace key</h2><p>For existing operator-issued workspaces. User accounts use the login option.</p><label for="api-url">Service address</label><input id="api-url" type="url" placeholder="https://api.example.com" required><label for="api-key">Workspace key</label><input id="api-key" type="password" autocomplete="off" maxlength="256" required><p id="connect-error" role="alert"></p><button class="primary" type="submit" id="connect-submit">Connect workspace</button><button type="button" id="disconnect">Disconnect workspace</button></form></dialog>
+  <dialog id="details-dialog" aria-labelledby="details-title"><button class="dialog-close" data-close="details-dialog" aria-label="Close">×</button><p class="eyebrow">A CLOSER LOOK</p><h2 id="details-title">Record details</h2><dl id="record-details"></dl><button id="copy-record">Copy JSON</button></dialog>
+  <dialog id="help-dialog" aria-labelledby="help-title"><button class="dialog-close" data-close="help-dialog" aria-label="Close">×</button><p class="eyebrow">A QUICK START</p><h2 id="help-title">From a page to possibilities.</h2><h3>Choose a source</h3><p>Paste a public URL, try the practice bookshop, or use Maximum data for broader collection. JSON, CSV, XML and feeds work directly.</p><h3>Collect and review</h3><p>Jobs run in the collection service and save their records as they arrive. You can leave the page and return to Collections. Stop keeps saved records; Resume continues interrupted work.</p><h3>Make it yours</h3><p>Custom mode lets you select repeated rows with CSS and name each column. Structured mode extracts JSON-LD from HTML. For JSON endpoints, a path such as /data/items selects the desired array.</p><h3>Know what you collected</h3><p>Page and row limits bound each run. The report lists counts, limits and failures. Access checks, sign-in requirements and server restrictions can still prevent data collection. Metadata alone is not a product result.</p><h3>Your workspace</h3><p>Create an account and log in to return to your private saved collections. Use My account to change your password or log out on a shared computer. Save your recovery code when registering; it lets you reset a forgotten password. Operator workspace keys remain available as an advanced connection option.</p></dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title"><h2 id="delete-title">Delete this collection?</h2><p>Saved records and activity will be permanently removed. Export anything you want to keep first.</p><div class="dialog-actions"><button data-close="delete-dialog">Keep collection</button><button id="confirm-delete" class="danger">Delete collection</button></div></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

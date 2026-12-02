@@ -1,0 +1,4 @@
+-r requirements-web.txt
+pyinstaller>=6.12,<7
+pip-audit==2.10.1
+PyYAML==6.0.4
