@@ -66,6 +66,11 @@ Logs record activity from the time this feature is enabled. Server requests and 
 
 ## Later deployment
 
+For the card-free Render route, use **[deploy/RENDER.md](deploy/RENDER.md)**. One
+free Render web service serves the entire website and API, with an embedded HTTP
+scraping worker and a separate free PostgreSQL database. Browser rendering is
+disabled in that profile; free-service sleep and database quotas apply.
+
 Follow **[deploy/README.md](deploy/README.md)** for the complete setup and staging checks.
 
 - **Vercel frontend:** root directory `web`, Other framework, no build command, output `.`. Set the public HTTPS service origin in `web/config.js` or enter it in Connection settings.

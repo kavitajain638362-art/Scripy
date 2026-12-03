@@ -2,6 +2,14 @@
 
 Install `requirements.lock`, then run `python tools/check.py --browser`. Node.js is required for the JavaScript syntax check. The standard suite uses local fixtures, temporary databases and in-process API clients; it does not scrape third-party sites. Browser checks use an installed Chrome/Edge on Windows or `python -m playwright install --with-deps chromium` on Linux.
 
+`test_render.py` checks durable-storage requirements, database TLS settings,
+Render host/origin configuration, free-profile capabilities and the embedded
+worker lifecycle. `test_postgres.py` reuses the account, API, admin and queue
+behavior tests against real PostgreSQL. Set `SCRIPY_TEST_POSTGRES_URL` to a
+disposable cluster's maintenance database with CREATE DATABASE rights before
+running it. Tests create/drop only their own `scripy_test_<uuid>` databases.
+Without that URL, PostgreSQL cases are explicitly skipped.
+
 For development tooling install `requirements-dev.txt`. Run `pip-audit -r requirements.lock` for dependency advisories. Docker staging checks are documented in `deploy/README.md`. The desktop/packaged checks below apply to the legacy desktop build and need the full checkout or appropriate binary.
 
 # Verification

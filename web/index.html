@@ -53,6 +53,7 @@
             <p class="hint">Up to five public URLs, one per line. Pages, JSON, CSV and feeds.</p>
             <label for="mode">What to collect</label><select id="mode"><option>All data</option><option>Automatic</option><option>Products</option><option>Links</option><option>Tables</option><option>Text</option><option>Images</option><option>Structured</option><option>Custom</option></select>
             <label for="loading">How to load it</label><select id="loading"><option value="automatic">Automatic</option><option value="standard">Standard download</option><option value="browser">Browser rendering</option></select>
+            <p class="hint" id="loading-hint" hidden>This service collects standard web pages, JSON, CSV and feeds. JavaScript browser rendering is unavailable on this plan.</p>
             <div class="two-fields"><div><label for="pages">Max pages</label><input id="pages" type="number" min="1" max="100" value="10" required></div><div><label for="rows">Max records</label><input id="rows" type="number" min="1" max="10000" value="1000" required></div></div>
             <label class="check"><input id="explore" type="checkbox"> Explore linked pages</label>
             <label class="check"><input id="robots" type="checkbox"> Stop on robots rules</label>

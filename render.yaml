@@ -1,0 +1,31 @@
+# External free PostgreSQL required. This blueprint never provisions a paid disk
+# or a Render Free Postgres database (which expires after 30 days).
+services:
+  - type: web
+    name: scripy
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.lock
+    startCommand: python -m scripy_server.render
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.3
+      - key: DATABASE_URL
+        sync: false
+      - key: SCRIPY_ADMIN_KEY
+        generateValue: true
+      - key: SCRIPY_EMBEDDED_WORKER
+        value: "1"
+      - key: SCRIPY_BROWSER_ENABLED
+        value: "0"
+      - key: SCRIPY_ENV
+        value: production
+      - key: SCRIPY_MAX_USERS
+        value: "100"
+      - key: SCRIPY_MAX_ACTIVE_JOBS
+        value: "2"
+      - key: SCRIPY_MAX_SAVED_JOBS
+        value: "20"
+      - key: SCRIPY_AUDIT_DAYS
+        value: "7"

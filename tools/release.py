@@ -5,7 +5,7 @@ from pathlib import Path
 import zipfile
 
 ROOT=Path(__file__).resolve().parents[1]
-FILES=['README.md','Dockerfile','compose.yaml','.dockerignore','.env.example','.gitignore',
+FILES=['README.md','Dockerfile','compose.yaml','render.yaml','.dockerignore','.env.example','.gitignore',
        'requirements.txt','requirements-browser.txt','requirements-web.txt','requirements.lock',
        'scripy.py','scripy_ui.py','scripy.spec','start_scripy.bat','start_web.bat','requirements-dev.txt',
        'scripy_core.py','scripy_documents.py','scripy_security.py','THIRD_PARTY_NOTICES.md']

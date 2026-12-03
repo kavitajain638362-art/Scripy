@@ -15,13 +15,15 @@ log = logging.getLogger("scripy.worker")
 class Worker:
     def __init__(self, settings, store=None):
         self.settings = settings.validate()
-        self.store = store or Store(settings.database)
+        self.store = store or Store(settings.database_url or settings.database)
         self.identifier = uuid.uuid4().hex
         self.shutdown = threading.Event()
+        self.wake = threading.Event()
         self.active_stop = None
 
     def stop(self, *_):
         self.shutdown.set()
+        self.wake.set()
         if self.active_stop:
             self.active_stop.set()
 
@@ -83,11 +85,16 @@ class Worker:
     def run(self):
         cleanup_at = 0
         while not self.shutdown.is_set():
-            if time.monotonic() >= cleanup_at:
-                self.store.cleanup(self.settings.retention_days,self.settings.audit_days,self.settings.account_retention_days)
-                cleanup_at = time.monotonic()+86400
-            if not self.run_once():
-                self.shutdown.wait(1)
+            try:
+                if time.monotonic() >= cleanup_at:
+                    self.store.cleanup(self.settings.retention_days,self.settings.audit_days,self.settings.account_retention_days)
+                    cleanup_at = time.monotonic()+86400
+                if not self.run_once():
+                    self.wake.wait(10 if self.settings.embedded_worker else 1)
+                    self.wake.clear()
+            except Exception:
+                log.error('worker_cycle_failed; retrying saved jobs shortly')
+                self.shutdown.wait(10)
 
 
 def main():

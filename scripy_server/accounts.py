@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 
 COOKIE = 'scripy_session'
-PASSWORD_SLOTS = threading.BoundedSemaphore(2)
+PASSWORD_SLOTS = threading.BoundedSemaphore(1)
 
 
 def digest(value):

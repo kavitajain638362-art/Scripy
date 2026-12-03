@@ -1,5 +1,7 @@
-"""Access-controlled job API. Frontend hosting is separate from collection workers."""
+"""Access-controlled API and static website, with an optional managed worker."""
 from collections import deque
+from contextlib import asynccontextmanager
+import asyncio
 import csv
 import hashlib
 import io
@@ -52,9 +54,11 @@ class Input(BaseModel):
     def collection(self, settings):
         if self.mode not in MODES or self.loading not in ("automatic", "standard", "browser"):
             raise ScrapeError("Choose a supported extraction mode and loading method.")
+        if self.loading == 'browser' and not settings.browser_enabled:
+            raise ScrapeError('Browser rendering is unavailable on this service. Choose Automatic or Standard loading for public pages and data feeds.')
         return ScrapeConfig(url=self.url, mode=self.mode, max_pages=self.max_pages, max_records=self.max_records,
             delay=self.delay, timeout=self.timeout, selector=self.selector, next_selector=self.next_selector,
-            browser=self.loading == "browser", auto_browser=self.loading == "automatic", respect_robots=self.respect_robots,
+            browser=self.loading == "browser", auto_browser=self.loading == "automatic" and settings.browser_enabled, respect_robots=self.respect_robots,
             explore=self.explore, max_depth=self.max_depth, scroll_steps=self.scroll_steps, scroll_wait=self.scroll_wait,
             max_duration=self.max_duration, json_pointer=self.json_pointer, fields=self.fields, public_only=not settings.allow_private)
 
@@ -99,11 +103,27 @@ class RequestLimit:
 
 def create_app(settings=None):
     settings = (settings or Settings.from_env()).validate()
-    store = Store(settings.database)
+    store = Store(settings.database_url or settings.database)
     audit = AuditStore(store)
     accounts = Accounts(settings,store)
-    app = FastAPI(title="Scripy API", version="5.0.0", docs_url="/api/docs" if settings.development else None, redoc_url=None, openapi_url="/api/openapi.json" if settings.development else None)
+    @asynccontextmanager
+    async def lifespan(app):
+        if settings.embedded_worker:
+            from .worker import Worker
+            worker = Worker(settings, store)
+            thread = threading.Thread(target=worker.run, daemon=True, name='scripy-worker')
+            app.state.worker = worker
+            thread.start()
+            try:
+                yield
+            finally:
+                worker.stop()
+                await asyncio.to_thread(thread.join, 30)
+        else:
+            yield
+    app = FastAPI(title="Scripy API", version="5.0.0", lifespan=lifespan, docs_url="/api/docs" if settings.development else None, redoc_url=None, openapi_url="/api/openapi.json" if settings.development else None)
     app.state.store, app.state.settings = store, settings
+    app.state.worker = None
     digests = {hashlib.sha256(key.encode()).hexdigest(): owner for key, owner in settings.api_keys.items()}
     rate_lock, reads = threading.Lock(), {}
     header_config = Path(__file__).resolve().parents[1] / "web" / "vercel.json"
@@ -184,7 +204,8 @@ def create_app(settings=None):
     def health():
         return {"status": "ok", "version": "5.0.0", "auth_required": not (settings.development and settings.local_guest),
             'accounts_enabled':settings.accounts_enabled,'registration_open':settings.accounts_enabled and settings.registration_open,
-            'account_retention_days':settings.account_retention_days,'max_saved_jobs':settings.max_jobs,'worker_ready':store.worker_ready()}
+            'account_retention_days':settings.account_retention_days,'max_saved_jobs':settings.max_jobs,
+            'browser_enabled':settings.browser_enabled,'worker_ready':store.worker_ready()}
 
     @app.get("/api/v1/ready")
     def ready(identity=Depends(owner)):
@@ -204,6 +225,7 @@ def create_app(settings=None):
         except (ScrapeError, TypeError) as exc:
             raise HTTPException(422, str(exc)) from exc
         job = store.create(identity, config, idempotency=idempotency_key, max_active=settings.max_active, max_jobs=settings.max_jobs)
+        if app.state.worker: app.state.worker.wake.set()
         request.state.audit_resource = job['id']
         request.state.audit_details = {'mode':config.mode,'max_pages':config.max_pages,'max_records':config.max_records}
         return job
@@ -222,7 +244,9 @@ def create_app(settings=None):
     @app.post("/api/v1/jobs/{identifier}/resume", status_code=202)
     def resume(identifier: str, identity=Depends(owner)):
         owned(identity, identifier)
-        return store.resume(identity, identifier, settings.max_active)
+        job = store.resume(identity, identifier, settings.max_active)
+        if app.state.worker: app.state.worker.wake.set()
+        return job
 
     @app.delete("/api/v1/jobs/{identifier}", status_code=204)
     def delete(identifier: str, identity=Depends(owner)):

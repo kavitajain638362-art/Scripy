@@ -13,6 +13,8 @@ httpx==0.29.0
 idna==3.20
 opentelemetry-api==1.45.3
 pillow==13.0.0
+psycopg[binary]==3.3.9
+tzdata==2026.6; sys_platform == 'win32'
 playwright==1.65.2
 pydantic==2.14.4
 pydantic_core==2.50.5

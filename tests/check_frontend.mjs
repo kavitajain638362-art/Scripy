@@ -10,7 +10,7 @@ function element() {
     setAttribute(){}, focus(){}, replaceChildren(){}, reset(){},
     showModal(){this.open=true;}, close(){this.open=false;},
     getBoundingClientRect(){return {width:800,height:600};},
-    getContext(){return null;}, closest(){return null;}};
+    getContext(){return null;}, closest(){return null;},querySelector(){return null;}};
 }
 const elements = new Map(ids.map(id => [id,element()]));
 const document = {getElementById:id=>elements.get(id),documentElement:{dataset:{}},
@@ -35,6 +35,10 @@ elements.get('enter').listeners.click();
 assert.equal(elements.get('workspace').hidden,false);
 assert.equal(elements.get('auth-dialog').open,true,'Offline startup must keep connection controls available');
 vm.runInContext("rememberService('http://127.0.0.1:8000')",context);
+elements.get('loading').value='browser';
+vm.runInContext('capabilities({browser_enabled:false,accounts_enabled:true})',context);
+assert.equal(elements.get('loading-hint').hidden,false,'HTTP-only services must explain unavailable browser rendering');
+assert.equal(elements.get('loading').value,'standard','A previously selected browser mode must fall back to standard loading');
 
 document.documentElement.dataset.scripyReady='false';
 context.location.protocol='file:';

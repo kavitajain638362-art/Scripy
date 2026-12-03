@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const terminal = new Set(['succeeded','partial','failed','cancelled']);
 function savedService() {try {return localStorage.getItem('scripy.api')||'';}catch{return '';}}
 function rememberService(value) {try {localStorage.setItem('scripy.api',value);}catch{/* Storage is optional; the connected tab keeps working. */}}
-const state = {base: configuredApi || savedService() || location.origin, key:'', connected:false, profile:null, accountsEnabled:true, registrationOpen:true, accountRetention:0,maxSaved:100,
+const state = {base: configuredApi || savedService() || location.origin, key:'', connected:false, profile:null, browserEnabled:true, accountsEnabled:true, registrationOpen:true, accountRetention:0,maxSaved:100,
   session:0, jobs:[], selected:null, records:[], cursor:0, events:[], eventCursor:0, generation:0, pollTimer:null, failures:0, batch:null, detail:null};
 const controllers = new Set();
 let noticeTimer, filterTimer;
@@ -47,7 +47,7 @@ function connectPrompt() { $('api-url').value=state.base; $('api-key').value='';
 async function connect(base,key) {
   if(state.profile){await api('/auth/logout',{method:'POST'});disconnectState();}
   const nextBase=baseUrl(base);const old={base:state.base,key:state.key};for(const controller of controllers)controller.abort();state.session++;state.base=nextBase;state.key=key;
-  try { await api('/jobs'); resetCollection();state.profile=null;state.connected=true;accountUI.render();rememberService(state.base);$('connection-state').textContent=key?'Workspace connected':'Local workspace';$('connection').textContent='Connection settings'; await refreshJobs();activity('workspace.connected'); }
+  try { capabilities(await api('/health'));await api('/jobs'); resetCollection();state.profile=null;state.connected=true;accountUI.render();rememberService(state.base);$('connection-state').textContent=key?'Workspace connected':'Local workspace';$('connection').textContent='Connection settings'; await refreshJobs();activity('workspace.connected'); }
   catch(error) { state.base=old.base;state.key=old.key;throw error; }
 }
 function resetCollection() {
@@ -146,6 +146,7 @@ function renderRecords() {
 function renderEvents() {const list=$('activity');const nearBottom=list.scrollHeight-list.scrollTop-list.clientHeight<40;list.replaceChildren();for(const item of state.events){const li=document.createElement('li'),time=document.createElement('time');time.dateTime=new Date(item.at*1000).toISOString();time.textContent=new Date(item.at*1000).toLocaleTimeString();li.append(time,document.createTextNode(item.message));list.append(li);}if(nearBottom)list.scrollTop=list.scrollHeight;}
 function details(row) {activity('record.opened',state.selected?.id||'');state.detail=row;const list=$('record-details');list.replaceChildren();for(const [key,value] of Object.entries(row)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=typeof value==='object'?JSON.stringify(value,null,2):String(value??'');list.append(dt,dd);}$('details-dialog').showModal();}
 function settingsPayload(url) {
+  if(!state.browserEnabled&&$('loading').value==='browser')throw new Error('Browser rendering is unavailable on this service. Choose Automatic or Standard loading.');
   let fields={};try{fields=$('field-rules').value.trim()?JSON.parse($('field-rules').value):{};}catch{throw new Error('Custom columns must be valid JSON. See the example in Advanced options.');}
   return {url,mode:$('mode').value,loading:$('loading').value,max_pages:Number($('pages').value),max_records:Number($('rows').value),
     delay:Number($('delay').value),timeout:Number($('timeout').value),respect_robots:$('robots').checked,explore:$('explore').checked,max_depth:Number($('depth').value),
@@ -218,7 +219,8 @@ const accountUI=setupAccounts({api,getState:()=>state,setService:value=>{state.b
 // All controls are bound before signaling readiness or checking the service.
 document.documentElement.dataset.scripyReady='true';
 window.dispatchEvent(new Event('scripy:ready'));
-(async()=>{try{const health=await api('/health');state.accountsEnabled=!!health.accounts_enabled;state.registrationOpen=health.registration_open!==false;state.accountRetention=health.account_retention_days||0;state.maxSaved=health.max_saved_jobs||100;accountUI.render();if(health.accounts_enabled)await accountUI.restore();else if(!health.auth_required)await connect(state.base,'');}catch{/* Login and service settings remain available while disconnected. */}finally{if(location.hash==='#workspace')workspace();}})();
+function capabilities(health){state.browserEnabled=health.browser_enabled!==false;$('loading-hint').hidden=state.browserEnabled;const option=$('loading').querySelector('option[value="browser"]');if(option)option.disabled=!state.browserEnabled;if(!state.browserEnabled&&$('loading').value==='browser')$('loading').value='standard';state.accountsEnabled=!!health.accounts_enabled;state.registrationOpen=health.registration_open!==false;state.accountRetention=health.account_retention_days||0;state.maxSaved=health.max_saved_jobs||100;accountUI.render();}
+(async()=>{try{const health=await api('/health');capabilities(health);if(health.accounts_enabled)await accountUI.restore();else if(!health.auth_required)await connect(state.base,'');}catch{/* Login and service settings remain available while disconnected. */}finally{if(location.hash==='#workspace')workspace();}})();
 
 const activityButtons={enter:'workspace.opened','brand-home':'home.opened','home-nav':'home.opened','demo-landing':'demo.selected','demo-source':'demo.selected',maximum:'preset.maximum_selected',help:'help.opened',connection:'workspace.connection_opened',reuse:'collection.settings_reused'};
 document.addEventListener('click',event=>{const id=event.target.closest('button,a')?.id;if(activityButtons[id])activity(activityButtons[id]);});

@@ -2,6 +2,10 @@
 
 This is a release candidate for a small, operator-managed service. No live deployment has been made. Docker is not installed on the development computer, so the Linux image and sandbox must pass staging checks before public launch.
 
+For the alternative free Render + Neon profile, see [RENDER.md](RENDER.md).
+That profile serves the whole app from one origin and supports persistent PostgreSQL
+accounts and standard HTTP collection; browser rendering is disabled.
+
 ## Architecture
 
 Vercel serves `web/` as static files. The FastAPI service and a separate Playwright worker run on one Linux host with a persistent Docker volume. Collection never runs inside a frontend request. Jobs, records, events, checkpoints and leases survive API/worker restarts in SQLite WAL. Browser collection uses a non-root process, Chromium sandbox and a destination-validating proxy.

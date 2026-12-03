@@ -23,9 +23,15 @@ class LostLease(RuntimeError):
 
 class Store:
     def __init__(self, path):
-        self.path = Path(path)
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.connection() as db:
+        self.postgres = None
+        if str(path).startswith(('postgresql://', 'postgres://')):
+            from .postgres import Postgres
+            self.postgres = Postgres(str(path))
+            self.path = str(path)
+        else:
+            self.path = Path(path)
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.connection(initialize=True) as db:
             if db.execute("PRAGMA user_version").fetchone()[0] > 4:
                 raise ValueError("This database needs a newer Scripy version.")
             db.execute("PRAGMA journal_mode=WAL")
@@ -86,7 +92,11 @@ class Store:
             db.execute("PRAGMA user_version=4")
 
     @contextmanager
-    def connection(self, write=False):
+    def connection(self, write=False, initialize=False):
+        if self.postgres:
+            with self.postgres.connection(write=write, initialize=initialize) as db:
+                yield db
+            return
         db = sqlite3.connect(self.path, timeout=10, check_same_thread=False)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
